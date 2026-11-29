@@ -1,30 +1,51 @@
 <div class="hce-layout">
   <aside class="hce-sidebar">
-    <h2>RED DE CLÍNICAS · HCE</h2>
-    <nav>
-      @for (item of menus(); track item.id) {
-        <a [routerLink]="item.ruta" routerLinkActive="router-link-active">
-          <i [class]="IconoMenu(item)"></i>
-          <span>{{ item.texto }}</span>
-        </a>
-      } @empty {
-        <span>No hay menús configurados.</span>
-      }
-    </nav>
+    <div class="hce-marca">
+      <div class="hce-marca-logo" aria-hidden="true"><i class="pi pi-heart-fill"></i></div>
+      <div class="hce-marca-textos">
+        <strong class="hce-marca-nombre">Red de Clínicas</strong>
+        <span class="hce-marca-subtitulo">Historia Clínica Electrónica</span>
+      </div>
+    </div>
+
+    <div class="hce-nav">
+      <span class="hce-nav-etiqueta">Espacio de trabajo</span>
+      <nav>
+        @for (enlace of enlaces(); track enlace.ruta) {
+          <a [routerLink]="enlace.ruta" routerLinkActive="router-link-active">
+            <i [class]="IconoEnlace(enlace)"></i>
+            <span>{{ enlace.texto }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+
+    <div class="hce-sidebar-pie">
+      <span class="hce-indicador" aria-hidden="true"></span>
+      Entorno clínico seguro
+    </div>
   </aside>
 
   <div class="hce-principal">
     <header class="hce-topbar">
+      <div class="hce-topbar-titulo">
+        <span class="hce-topbar-titulo-principal">Panel asistencial</span>
+        <span class="hce-topbar-titulo-secundario">Gestión clínica integrada</span>
+      </div>
       <input
         type="search"
         pInputText
+        aria-label="Búsqueda global"
         placeholder="Búsqueda global"
         [value]="busquedaGlobal()"
         (input)="Buscar($event)"
       />
       <span class="hce-espaciador"></span>
       @if (perfil(); as datos) {
-        <a class="hce-perfil-enlace" routerLink="/sistema/perfil">{{ datos.nombre }} · {{ datos.rol }}</a>
+        <a class="hce-perfil-enlace" routerLink="/sistema/perfil">
+          <i class="pi pi-user" aria-hidden="true"></i>
+          {{ datos.nombre }} · {{ datos.rol }}
+        </a>
       }
       <p-button icon="pi pi-sign-out" label="Cerrar sesión" (onClick)="CerrarSesion()" />
     </header>

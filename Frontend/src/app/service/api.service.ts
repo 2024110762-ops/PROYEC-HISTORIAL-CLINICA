@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import {
@@ -12,7 +12,6 @@ import {
   EstudioImagen,
   Medicamento,
   Medico,
-  Menu,
   Paciente,
   RecetaElectronica,
   RespuestaSincronizacion,
@@ -53,7 +52,6 @@ export function UrlArchivo(valor: string | null | undefined): string {
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiUrl}/api/`;
-  readonly menus = signal<Menu[]>([]);
 
   private Get<T>(recurso: string, filtros?: Filtros): Observable<T> {
     let parametros = new HttpParams();
@@ -297,21 +295,5 @@ export class ApiService {
 
   DeleteAdministrador(id: number): Observable<void> {
     return this.Delete<void>(`administradores/${id}/`);
-  }
-
-  GetMenus(): Observable<Menu[]> {
-    return this.Get<Menu[]>('menu/').pipe(tap((lista) => this.menus.set(lista)));
-  }
-
-  PostMenu(datos: Partial<Menu>): Observable<Menu> {
-    return this.Post<Menu, Partial<Menu>>('menu/', datos);
-  }
-
-  PutMenu(id: number, datos: Partial<Menu>): Observable<Menu> {
-    return this.Put<Menu, Partial<Menu>>(`menu/${id}/`, datos);
-  }
-
-  DeleteMenu(id: number): Observable<void> {
-    return this.Delete<void>(`menu/${id}/`);
   }
 }

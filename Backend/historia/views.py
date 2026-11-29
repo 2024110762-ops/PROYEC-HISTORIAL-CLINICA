@@ -8,7 +8,7 @@ from rest_framework import status, viewsets
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated, SAFE_METHODS
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,7 +28,6 @@ from .models import (
     EstudioImagen,
     Medico,
     Medicamento,
-    Menu,
     Paciente,
     PersonalClinica,
     RecetaElectronica,
@@ -45,7 +44,6 @@ from .permissions import (
     PuedeGestionarEstudios,
     PuedeGestionarMaestros,
     PuedeGestionarMedicamentos,
-    PuedeGestionarMenu,
     PuedeGestionarPacientes,
     PuedeGestionarRecetas,
     PuedeGestionarResultados,
@@ -59,7 +57,6 @@ from .serializers import (
     EstudioImagenSerializer,
     MedicoSerializer,
     MedicamentoSerializer,
-    MenuSerializer,
     PacienteSerializer,
     PersonalClinicaSerializer,
     RecetaElectronicaSerializer,
@@ -332,16 +329,6 @@ class AuditoriaViewSet(ControlAccesoMixin, viewsets.ReadOnlyModelViewSet):
             )
         registrar_evento(solicitud, None, 'EXPORTAR', 'Auditoria', 'Exito', 'Exportación CSV')
         return respuesta
-
-
-class MenuViewSet(ControlAccesoMixin, viewsets.ModelViewSet):
-    queryset = Menu.objects.all()
-    serializer_class = MenuSerializer
-
-    def get_permissions(self):
-        if self.request.method in SAFE_METHODS:
-            return [IsAuthenticated()]
-        return [EsAdministrador()]
 
 
 class LoginView(APIView):

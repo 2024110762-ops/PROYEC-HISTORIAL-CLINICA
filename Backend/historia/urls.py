@@ -13,7 +13,6 @@ from .views import (
     LogoutView,
     MedicamentoViewSet,
     MedicoViewSet,
-    MenuViewSet,
     PacienteViewSet,
     PerfilView,
     PersonalClinicaViewSet,
@@ -40,7 +39,6 @@ router.register('especialidades', EspecialidadViewSet, basename='especialidad')
 router.register('sedes', SedeViewSet, basename='sede')
 router.register('personal-clinica', PersonalClinicaViewSet, basename='personal-clinica')
 router.register('administradores', AdministradorViewSet, basename='administrador')
-router.register('menu', MenuViewSet, basename='menu')
 
 urlpatterns = [
     path('login/', LoginView.as_view(), name='login'),

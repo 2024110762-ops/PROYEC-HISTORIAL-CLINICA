@@ -14,7 +14,6 @@ import { PacientesComponent } from './pacientes/pacientes.component';
 import { ResultadosLaboratorioComponent } from './resultados-laboratorio/resultados-laboratorio.component';
 import { ApiService, DetalleError, UrlArchivo } from './service/api.service';
 import { AuthService } from './service/auth.service';
-import { MENU_BASE } from './service/menu';
 import { SharedService } from './service/shared.service';
 
 describe('Configuración de la aplicación', () => {
@@ -26,14 +25,12 @@ describe('Configuración de la aplicación', () => {
     const sistema = appRoutes.find((ruta) => ruta.path === 'sistema');
     const raiz = sistema?.children?.find((ruta) => ruta.path === '');
     expect(raiz?.redirectTo).toBe('pacientes');
+    expect(sistema?.children?.some((ruta) => ruta.path === 'historial-clinico')).toBe(true);
 
-    const menu = sistema?.children?.find((ruta) => ruta.path === 'menu');
-    expect(menu?.data?.['roles']).toEqual(['ADMIN']);
+    expect(sistema?.children?.some((ruta) => ruta.path === 'menu')).toBe(false);
 
     const perfil = sistema?.children?.find((ruta) => ruta.path === 'perfil');
     expect(perfil?.title).toBe('Mi perfil · HCE');
-    expect(MENU_BASE[0].texto).toBe('Mi perfil');
-    expect(MENU_BASE[1].texto).toBe('Pacientes');
   });
 
   it('protege el módulo de auditoría por rol', () => {

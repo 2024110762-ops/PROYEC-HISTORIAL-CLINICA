@@ -48,7 +48,7 @@ import { AuthService } from '../service/auth.service';
         position: absolute;
         inset: 10px -12px -12px 10px;
         z-index: 0;
-        background: linear-gradient(135deg, rgba(8, 125, 182, 0.2), rgba(15, 23, 42, 0.14));
+        background: linear-gradient(135deg, rgba(15, 118, 110, 0.2), rgba(15, 23, 42, 0.14));
         border-radius: 14px;
       }
       .hce-carnet {
@@ -56,7 +56,7 @@ import { AuthService } from '../service/auth.service';
         z-index: 1;
         min-height: 367px;
         background: #fff;
-        border: 1px solid #d8e3ec;
+        border: 1px solid #d8eae6;
         border-radius: 14px;
         overflow: hidden;
         box-shadow: 14px 16px 32px rgba(15, 23, 42, 0.24);
@@ -71,7 +71,7 @@ import { AuthService } from '../service/auth.service';
         flex-direction: column;
         padding: 0;
         background: #fff;
-        border: 1px solid #d8e3ec;
+        border: 1px solid #d8eae6;
         border-radius: 14px;
         overflow: hidden;
         box-shadow: 14px 16px 32px rgba(15, 23, 42, 0.24);
@@ -82,7 +82,7 @@ import { AuthService } from '../service/auth.service';
         gap: 12px;
         height: 56px;
         padding: 0 16px;
-        background: linear-gradient(120deg, #087db6, #45b4e4);
+        background: linear-gradient(120deg, #2dd4bf, #0f766e);
         color: #fff;
       }
       .hce-qr-logo {
@@ -123,7 +123,7 @@ import { AuthService } from '../service/auth.service';
       }
       .hce-qr-cuerpo p {
         margin: 0;
-        color: #1684b5;
+        color: #0f766e;
         font-size: 0.75rem;
         font-weight: 700;
         text-align: center;
@@ -146,7 +146,7 @@ import { AuthService } from '../service/auth.service';
         gap: 24px;
         height: 104px;
         padding: 0 32px;
-        background: linear-gradient(120deg, #087db6, #45b4e4);
+        background: linear-gradient(120deg, #2dd4bf, #0f766e);
         color: #fff;
       }
       .hce-carnet-logo {
@@ -182,7 +182,7 @@ import { AuthService } from '../service/auth.service';
         height: 205px;
         border-radius: 8px;
         overflow: hidden;
-        background: #1688bd;
+        background: #0f766e;
         color: #fff;
         display: grid;
         place-items: center;
@@ -211,7 +211,7 @@ import { AuthService } from '../service/auth.service';
       }
       .hce-identidad p {
         margin: 0.35rem 0 1.25rem;
-        color: #1684b5;
+        color: #0f766e;
         font-size: 1.1rem;
         font-weight: 700;
       }
@@ -227,7 +227,7 @@ import { AuthService } from '../service/auth.service';
         min-width: 0;
       }
       .hce-carnet-datos strong {
-        color: #1684b5;
+        color: #0f766e;
         font-size: 0.72rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;

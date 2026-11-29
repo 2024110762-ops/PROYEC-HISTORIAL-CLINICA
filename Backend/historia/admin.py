@@ -10,7 +10,6 @@ from .models import (
     IntegracionLog,
     Medico,
     Medicamento,
-    Menu,
     Paciente,
     PersonalClinica,
     RecetaElectronica,
@@ -56,5 +55,4 @@ admin.site.register(DetalleReceta)
 admin.site.register(Medicamento)
 admin.site.register(ResultadoLaboratorio)
 admin.site.register(EstudioImagen)
-admin.site.register(Menu)
 admin.site.register(Administrador)

@@ -1,11 +1,3 @@
-export interface Menu {
-  id: number;
-  texto: string;
-  icono: string;
-  ruta: string;
-  orden: number;
-}
-
 export interface Perfil {
   id: number | null;
   rol: string;

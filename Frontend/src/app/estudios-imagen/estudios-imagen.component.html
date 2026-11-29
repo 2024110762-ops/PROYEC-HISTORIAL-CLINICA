@@ -3,46 +3,181 @@
   <div class="hce-toolbar">
     <div>
       <h1>Estudios de imagen</h1>
-      <p>Galería de estudios e informes radiológicos.</p>
+      <p>Ecografías, electrocardiogramas, informes radiológicos y archivos adjuntos.</p>
     </div>
-    @if (puedeSincronizar) {
-      <p-button
-        label="Sincronizar"
-        icon="pi pi-refresh"
-        [loading]="sincronizando()"
-        (onClick)="Sincronizar()"
-      />
-    }
+    <div class="hce-acciones">
+      @if (puedeGestionar) {
+        <p-button label="Nuevo estudio" icon="pi pi-plus" (onClick)="AbrirNuevo()" />
+      }
+      @if (puedeSincronizar) {
+        <p-button
+          label="Sincronizar"
+          icon="pi pi-refresh"
+          [loading]="sincronizando()"
+          (onClick)="Sincronizar()"
+        />
+      }
+    </div>
   </div>
 
-  <div class="hce-galeria">
-    @for (estudio of estudios(); track estudio.id) {
-      <article class="hce-tarjeta">
-        @if (estudio.imagen) {
-          <img [src]="UrlArchivo(estudio.imagen)" [alt]="estudio.tipo_estudio" />
-        } @else {
-          <div
-            style="
-              height: 180px;
-              display: grid;
-              place-items: center;
-              background: #e2e8f0;
-              border-radius: 8px;
-            "
-          >
-            Sin imagen adjunta
+  <div class="hce-tarjeta">
+    <div class="hce-toolbar">
+      <input
+        pInputText
+        class="hce-campo-small"
+        type="search"
+        placeholder="Filtrar por estudio, modalidad o informe"
+        aria-label="Filtrar estudios de imagen"
+        [value]="filtroTexto()"
+        (input)="filtroTexto.set($any($event.target).value)"
+      />
+    </div>
+
+    <div class="hce-galeria">
+      @for (estudio of estudiosFiltrados(); track estudio.id) {
+        <article class="hce-tarjeta hce-estudio">
+          @if (estudio.imagen) {
+            <img class="hce-imagen-estudio" [src]="UrlArchivo(estudio.imagen)" [alt]="estudio.tipo_estudio" />
+          } @else {
+            <div class="hce-sin-imagen">Sin imagen adjunta</div>
+          }
+          <h3>{{ estudio.tipo_estudio }}</h3>
+          <p>{{ estudio.modalidad }} · {{ estudio.fecha_estudio | date: 'dd/MM/yyyy HH:mm' }}</p>
+          <p class="hce-paciente-estudio">{{ NombrePaciente(estudio) }}</p>
+          <p-tag [value]="estudio.fuente" />
+          <div class="hce-acciones-estudio">
+            <p-button label="Ver informe" icon="pi pi-eye" (onClick)="Ver(estudio)" />
+            @if (puedeGestionar) {
+              <p-button
+                icon="pi pi-pencil"
+                rounded
+                text
+                aria-label="Editar estudio"
+                title="Editar estudio"
+                (onClick)="AbrirEditar(estudio)"
+              />
+              <p-button
+                icon="pi pi-trash"
+                rounded
+                text
+                severity="danger"
+                aria-label="Eliminar estudio"
+                title="Eliminar estudio"
+                (onClick)="EliminarEstudio(estudio)"
+              />
+            }
           </div>
-        }
-        <h3>{{ estudio.tipo_estudio }}</h3>
-        <p>{{ estudio.modalidad }} · {{ estudio.fecha_estudio | date: 'dd/MM/yyyy' }}</p>
-        <p-tag [value]="estudio.fuente" />
-        <p-button label="Ver informe" icon="pi pi-eye" (onClick)="Ver(estudio)" />
-      </article>
-    } @empty {
-      <p>No hay estudios de imagen registrados.</p>
-    }
+        </article>
+      } @empty {
+        <p>No hay estudios de imagen registrados.</p>
+      }
+    </div>
   </div>
 </div>
+
+<p-dialog
+  [visible]="formularioVisible()"
+  (visibleChange)="formularioVisible.set($event)"
+  [header]="estudioEditando() ? 'Editar estudio de imagen' : 'Nuevo estudio de imagen'"
+  [modal]="true"
+  [style]="{ width: '760px' }"
+  [contentStyle]="{ 'max-height': '70vh', overflow: 'auto' }"
+>
+  <form [formGroup]="formulario" (ngSubmit)="GuardarEstudio()" class="hce-formulario">
+    <div class="hce-campo">
+      <label for="estudio-paciente">Paciente</label>
+      <select id="estudio-paciente" pInputText formControlName="paciente">
+        <option value="">Seleccione</option>
+        @for (paciente of pacientes(); track paciente.id) {
+          <option [value]="paciente.id">
+            {{ paciente.codigo_historia }} - {{ paciente.nombres }} {{ paciente.apellidos }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-tipo">Tipo de estudio</label>
+      <input
+        id="estudio-tipo"
+        pInputText
+        list="tipos-estudio"
+        formControlName="tipo_estudio"
+        placeholder="Ej. Ecografía abdominal"
+      />
+      <datalist id="tipos-estudio">
+        @for (tipo of tiposEstudio; track tipo) {
+          <option [value]="tipo"></option>
+        }
+      </datalist>
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-modalidad">Modalidad</label>
+      <input
+        id="estudio-modalidad"
+        pInputText
+        list="modalidades-estudio"
+        formControlName="modalidad"
+        placeholder="ECO, ECG, RX..."
+      />
+      <datalist id="modalidades-estudio">
+        @for (modalidad of modalidades; track modalidad) {
+          <option [value]="modalidad"></option>
+        }
+      </datalist>
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-fecha">Fecha del estudio</label>
+      <input id="estudio-fecha" type="datetime-local" pInputText formControlName="fecha_estudio" />
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-codigo">Código externo</label>
+      <input id="estudio-codigo" pInputText formControlName="codigo_externo" />
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-proveedor">Proveedor</label>
+      <input id="estudio-proveedor" pInputText formControlName="proveedor" />
+    </div>
+    <div class="hce-campo" style="grid-column: 1 / -1">
+      <label for="estudio-informe">Informe radiológico</label>
+      <textarea
+        id="estudio-informe"
+        pInputText
+        rows="4"
+        formControlName="informe"
+        placeholder="Hallazgos, conclusión y recomendaciones..."
+      ></textarea>
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-imagen">Fotos del estudio</label>
+      <input id="estudio-imagen" type="file" accept="image/*" (change)="SeleccionarImagen($event)" />
+      @if (estudioEditando()?.imagen) {
+        <span class="hce-archivo-nombre">Archivo actual adjunto.</span>
+      }
+      @if (imagenSeleccionada(); as imagen) {
+        <span class="hce-archivo-nombre">Nueva foto: {{ imagen.name }}</span>
+      }
+    </div>
+    <div class="hce-campo">
+      <label for="estudio-archivo">Archivo del informe (PDF o imagen)</label>
+      <input id="estudio-archivo" type="file" accept="image/*,.pdf" (change)="SeleccionarArchivo($event)" />
+      @if (estudioEditando()?.archivo) {
+        <span class="hce-archivo-nombre">Archivo actual adjunto.</span>
+      }
+      @if (archivoSeleccionado(); as archivo) {
+        <span class="hce-archivo-nombre">Nuevo archivo: {{ archivo.name }}</span>
+      }
+    </div>
+    <div class="hce-toolbar" style="grid-column: 1 / -1">
+      <p-button
+        type="button"
+        label="Cancelar"
+        severity="secondary"
+        (onClick)="formularioVisible.set(false)"
+      />
+      <p-button type="submit" label="Guardar" icon="pi pi-check" [loading]="guardando()" />
+    </div>
+  </form>
+</p-dialog>
 
 <p-dialog
   [visible]="visorVisible()"
@@ -50,16 +185,40 @@
   header="Informe del estudio"
   [modal]="true"
   [style]="{ width: '760px' }"
+  [contentStyle]="{ 'max-height': '70vh', overflow: 'auto' }"
 >
   @if (estudioSeleccionado(); as estudio) {
-    <h3>{{ estudio.tipo_estudio }} · {{ estudio.modalidad }}</h3>
-    <p><strong>Proveedor:</strong> {{ estudio.proveedor || 'Local' }}</p>
-    <p>{{ estudio.informe }}</p>
+    <div class="hce-formulario">
+      <div class="hce-campo">
+        <label>Estudio</label>
+        <input pInputText [value]="estudio.tipo_estudio" readonly />
+      </div>
+      <div class="hce-campo">
+        <label>Modalidad</label>
+        <input pInputText [value]="estudio.modalidad" readonly />
+      </div>
+      <div class="hce-campo">
+        <label>Paciente</label>
+        <input pInputText [value]="NombrePaciente(estudio)" readonly />
+      </div>
+      <div class="hce-campo">
+        <label>Proveedor</label>
+        <input pInputText [value]="estudio.proveedor || 'Local'" readonly />
+      </div>
+      <div class="hce-campo" style="grid-column: 1 / -1">
+        <label>Informe radiológico</label>
+        <textarea pInputText rows="5" [value]="estudio.informe || 'Sin informe registrado.'" readonly></textarea>
+      </div>
+    </div>
     @if (urlImagen()) {
-      <img class="hce-qr" [src]="urlImagen()" alt="Imagen del estudio" />
+      <img class="hce-imagen-visor" [src]="urlImagen()" alt="Imagen del estudio" />
+    } @else {
+      <p>No existe una imagen adjunta para este estudio.</p>
     }
     @if (urlArchivo()) {
-      <p><a [href]="urlArchivo()" target="_blank" rel="noopener">Abrir archivo adjunto</a></p>
+      <p class="hce-archivo-visor">
+        <a [href]="urlArchivo()" target="_blank" rel="noopener">Abrir archivo del informe</a>
+      </p>
     }
   }
 </p-dialog>

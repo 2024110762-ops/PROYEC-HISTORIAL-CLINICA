@@ -356,6 +356,21 @@ class HistoriaClinicaTests(TestCase):
         )
         self.assertEqual(EstudioImagen.objects.count(), 1)
 
+    def test_medico_puede_registrar_estudio_de_imagen(self):
+        self._autenticar('medico_cardio')
+        respuesta = self.api.post(
+            '/api/estudios-imagen/',
+            {
+                'paciente': self.paciente.id,
+                'modalidad': 'ECO',
+                'tipo_estudio': 'Ecografía abdominal',
+                'informe': 'Hallazgos dentro de parámetros normales.',
+            },
+            format='multipart',
+        )
+        self.assertEqual(respuesta.status_code, 201, respuesta.data)
+        self.assertTrue(EstudioImagen.objects.filter(tipo_estudio='Ecografía abdominal').exists())
+
     def test_administrativo_tiene_acceso_a_historia_pero_no_a_auditoria(self):
         self._autenticar('administrativo')
         self.assertEqual(self.api.get('/api/pacientes/').status_code, 200)
@@ -377,7 +392,7 @@ class HistoriaClinicaTests(TestCase):
         self.assertEqual(self.api.delete(f'/api/recetas/{receta.id}/').status_code, 200)
         self.assertTrue(RecetaElectronica.objects.filter(id=receta.id).exists())
 
-    def test_perfil_administrador_puede_acceder_a_administradores_y_menu(self):
+    def test_perfil_administrador_puede_acceder_a_administradores(self):
         usuario = User.objects.create_user('admin_perfil', password='ClaveSegura123!')
         Administrador.objects.create(
             dni='88888888',
@@ -388,7 +403,6 @@ class HistoriaClinicaTests(TestCase):
         )
         self._autenticar('admin_perfil')
         self.assertEqual(self.api.get('/api/administradores/').status_code, 200)
-        self.assertEqual(self.api.get('/api/menu/').status_code, 200)
 
     def test_puede_limpiar_cuenta_de_medico(self):
         self._autenticar('admin')

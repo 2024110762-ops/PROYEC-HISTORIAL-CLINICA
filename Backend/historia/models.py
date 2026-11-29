@@ -296,19 +296,6 @@ class IntegracionLog(models.Model):
         return f'{self.sistema} - {self.operacion} - {self.estado}'
 
 
-class Menu(models.Model):
-    texto = models.CharField(max_length=80)
-    icono = models.CharField(max_length=80, blank=True)
-    ruta = models.CharField(max_length=160)
-    orden = models.IntegerField(default=0)
-
-    class Meta:
-        ordering = ['orden', 'id']
-
-    def __str__(self):
-        return self.texto
-
-
 class Administrador(models.Model):
     dni = CampoCifrado(max_length=255, unique=True)
     nombre = models.CharField(max_length=120)

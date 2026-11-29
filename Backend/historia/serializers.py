@@ -12,7 +12,6 @@ from .models import (
     IntegracionLog,
     Medico,
     Medicamento,
-    Menu,
     Paciente,
     PersonalClinica,
     RecetaElectronica,
@@ -230,12 +229,6 @@ class IntegracionLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = IntegracionLog
         fields = '__all__'
-
-
-class MenuSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Menu
-        fields = ['id', 'texto', 'icono', 'ruta', 'orden']
 
 
 class AdministradorSerializer(serializers.ModelSerializer):

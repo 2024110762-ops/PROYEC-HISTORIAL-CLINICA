@@ -149,8 +149,8 @@ class PuedeGestionarEstudios(PermisoPorRecurso):
     reglas = {
         'ADMIN': TODO,
         'IMAGEN': TODO,
+        'MEDICO': TODO,
         'ADMINISTRATIVO': LECTURA,
-        'MEDICO': LECTURA,
         'LABORATORIO': LECTURA,
         'PACIENTE': LECTURA,
     }
@@ -158,19 +158,6 @@ class PuedeGestionarEstudios(PermisoPorRecurso):
 
 class PuedeGestionarAuditoria(PermisoPorRecurso):
     reglas = {'ADMIN': LECTURA | {'exportar', 'usuarios'}}
-
-
-class PuedeGestionarMenu(PermisoPorRecurso):
-    reglas = {
-        'ADMIN': TODO,
-        'ADMINISTRATIVO': LECTURA,
-        'MEDICO': LECTURA,
-        'RECEPCION': LECTURA,
-        'ENFERMERIA': LECTURA,
-        'LABORATORIO': LECTURA,
-        'IMAGEN': LECTURA,
-        'PACIENTE': LECTURA,
-    }
 
 
 class PuedeGestionarMaestros(PermisoPorRecurso):

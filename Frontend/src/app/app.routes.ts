@@ -28,6 +28,14 @@ export const appRoutes: Routes = [
           import('./pacientes/pacientes.component').then((modulo) => modulo.PacientesComponent),
       },
       {
+        path: 'historial-clinico',
+        title: 'Historial clínico · HCE',
+        loadComponent: () =>
+          import('./historial-clinico/historial-clinico.component').then(
+            (modulo) => modulo.HistorialClinicoComponent,
+          ),
+      },
+      {
         path: 'consultas',
         title: 'Consultas · HCE',
         loadComponent: () =>
@@ -90,13 +98,6 @@ export const appRoutes: Routes = [
           import('./administradores/administradores.component').then(
             (modulo) => modulo.AdministradoresComponent,
           ),
-      },
-      {
-        path: 'menu',
-        title: 'Menús · HCE',
-        canActivate: [roleGuard],
-        data: { roles: ['ADMIN'] },
-        loadComponent: () => import('./menu/menu.component').then((modulo) => modulo.MenuComponent),
       },
     ],
   },
