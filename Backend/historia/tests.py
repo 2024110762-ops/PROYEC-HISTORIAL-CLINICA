@@ -471,3 +471,51 @@ class HistoriaClinicaTests(TestCase):
         administrador.refresh_from_db()
         self.assertEqual(administrador.nombre, 'Actualizado')
         self.assertTrue(administrador.contraseña)
+
+    def test_admin_puede_crear_administrador_con_usuario_y_contraseña(self):
+        self._autenticar('admin')
+        respuesta = self.api.post(
+            '/api/administradores/',
+            {
+                'dni': '66666666',
+                'nombre': 'Nuevo',
+                'apellidos': 'Administrador',
+                'username': 'administrador_nuevo',
+                'contraseña': 'ClaveSegura123!',
+                'estado': True,
+            },
+            format='json',
+        )
+        self.assertEqual(respuesta.status_code, 201, respuesta.data)
+        administrador = Administrador.objects.get(dni='66666666')
+        self.assertTrue(administrador.usuario.is_staff)
+        self.assertFalse(administrador.usuario.is_superuser)
+        self.assertTrue(administrador.usuario.check_password('ClaveSegura123!'))
+        perfil = self._autenticar('administrador_nuevo')
+        self.assertEqual(perfil['rol'], 'ADMIN')
+
+    def test_no_puede_crear_administrador_con_usuario_duplicado(self):
+        self._autenticar('admin')
+        usuario = User.objects.create_user('administrador_duplicado', password='ClaveSegura123!')
+        Administrador.objects.create(
+            dni='77777777',
+            nombre='Existente',
+            apellidos='Administrador',
+            usuario=usuario,
+            contraseña='ClaveSegura123!',
+        )
+        respuesta = self.api.post(
+            '/api/administradores/',
+            {
+                'dni': '77777778',
+                'nombre': 'Nuevo',
+                'apellidos': 'Administrador',
+                'username': usuario.username,
+                'contraseña': 'ClaveSegura123!',
+                'estado': True,
+            },
+            format='json',
+        )
+        self.assertEqual(respuesta.status_code, 400, respuesta.data)
+        self.assertIn('username', respuesta.data)
+        self.assertEqual(Administrador.objects.filter(usuario=usuario).count(), 1)

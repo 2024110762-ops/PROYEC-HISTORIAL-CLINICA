@@ -33,7 +33,7 @@ export class AdministradoresComponent implements OnInit {
     dni: ['', Validators.required],
     nombre: ['', Validators.required],
     apellidos: ['', Validators.required],
-    usuario: ['', Validators.required],
+    username: ['', Validators.required],
     contraseña: [''],
     estado: [true],
   });
@@ -48,7 +48,7 @@ export class AdministradoresComponent implements OnInit {
 
   AbrirNuevo(): void {
     this.administradorEditando.set(null);
-    this.formulario.reset({ dni: '', nombre: '', apellidos: '', usuario: '', contraseña: '', estado: true });
+    this.formulario.reset({ dni: '', nombre: '', apellidos: '', username: '', contraseña: '', estado: true });
     this.imagen = null;
     this.dialogoVisible.set(true);
   }
@@ -59,7 +59,7 @@ export class AdministradoresComponent implements OnInit {
       dni: administrador.dni,
       nombre: administrador.nombre,
       apellidos: administrador.apellidos,
-      usuario: String(administrador.usuario),
+      username: administrador.usuario_username ?? '',
       contraseña: '',
       estado: administrador.estado,
     });
@@ -78,14 +78,6 @@ export class AdministradoresComponent implements OnInit {
     }
     const valores = this.formulario.getRawValue();
     const administrador = this.administradorEditando();
-    if (!Number.isInteger(Number(valores.usuario)) || Number(valores.usuario) < 1) {
-      this.mensajeria.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Debe indicar un ID de usuario válido.',
-      });
-      return;
-    }
     if (!administrador && !valores.contraseña) {
       this.mensajeria.add({
         severity: 'error',

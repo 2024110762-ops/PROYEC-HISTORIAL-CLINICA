@@ -15,7 +15,7 @@
           <td>{{ administrador.nombre }}</td>
           <td>{{ administrador.apellidos }}</td>
           <td>{{ administrador.dni }}</td>
-          <td>{{ administrador.usuario }}</td>
+          <td>{{ administrador.usuario_username || administrador.usuario }}</td>
           <td>{{ administrador.estado ? 'Activo' : 'Inactivo' }}</td>
           <td>
             <div class="hce-acciones-tabla">
@@ -41,8 +41,8 @@
     <div class="hce-campo"><label>DNI</label><input pInputText formControlName="dni" /></div>
     <div class="hce-campo"><label>Nombre</label><input pInputText formControlName="nombre" /></div>
     <div class="hce-campo"><label>Apellidos</label><input pInputText formControlName="apellidos" /></div>
-    <div class="hce-campo"><label>ID de usuario</label><input pInputText type="number" formControlName="usuario" /></div>
-    <div class="hce-campo"><label>Contraseña (se almacena hasheada)</label><input pInputText type="password" formControlName="contraseña" /></div>
+    <div class="hce-campo"><label>Nombre de usuario</label><input pInputText formControlName="username" [disabled]="!!administradorEditando()" /></div>
+    <div class="hce-campo"><label>Contraseña</label><input pInputText type="password" formControlName="contraseña" [attr.placeholder]="administradorEditando() ? 'Dejar vacío para no cambiarla' : 'Obligatoria para crear'" /></div>
     <div class="hce-campo"><label>Estado</label><input type="checkbox" formControlName="estado" /></div>
     <div class="hce-campo"><label>Imagen</label><input type="file" accept="image/*" (change)="SeleccionarImagen($event)" /></div>
     <div class="hce-toolbar" style="grid-column: 1 / -1">

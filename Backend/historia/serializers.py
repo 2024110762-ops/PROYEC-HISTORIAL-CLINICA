@@ -232,19 +232,71 @@ class IntegracionLogSerializer(serializers.ModelSerializer):
 
 
 class AdministradorSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    usuario_username = serializers.CharField(source='usuario.username', read_only=True)
+
     class Meta:
         model = Administrador
-        fields = '__all__'
+        fields = [
+            'id',
+            'dni',
+            'nombre',
+            'apellidos',
+            'usuario',
+            'usuario_username',
+            'contraseña',
+            'estado',
+            'imagen',
+            'username',
+        ]
         extra_kwargs = {
             'contraseña': {'write_only': True, 'required': False, 'allow_blank': True},
+            'usuario': {'required': False},
         }
 
+    def validate_usuario(self, usuario):
+        consulta = Administrador.objects.filter(usuario=usuario)
+        if self.instance is not None:
+            consulta = consulta.exclude(pk=self.instance.pk)
+        if consulta.exists():
+            raise serializers.ValidationError('Ese usuario ya está asociado a otro administrador.')
+        return usuario
+
     def validate(self, datos_validados):
-        if self.instance is None and not datos_validados.get('contraseña'):
-            raise serializers.ValidationError({'contraseña': 'Este campo es obligatorio.'})
+        if self.instance is None:
+            if not datos_validados.get('contraseña'):
+                raise serializers.ValidationError({'contraseña': 'Este campo es obligatorio.'})
+            if not datos_validados.get('username') and not datos_validados.get('usuario'):
+                raise serializers.ValidationError({'username': 'Indique un nombre de usuario.'})
         return datos_validados
 
+    def _aplicar_usuario(self, username, clave):
+        usuario = get_user_model().objects.filter(username=username).first()
+        if usuario:
+            if hasattr(usuario, 'perfil_administrador'):
+                raise serializers.ValidationError({'username': 'Ese usuario ya es administrador.'})
+            if any(
+                hasattr(usuario, relacion)
+                for relacion in ('perfil_medico', 'perfil_paciente', 'perfil_clinica')
+            ):
+                raise serializers.ValidationError({'username': 'Ese usuario ya está asociado a otro perfil.'})
+        else:
+            usuario = get_user_model()(username=username)
+        usuario.set_password(clave)
+        usuario.is_staff = True
+        usuario.is_superuser = False
+        usuario.save()
+        return usuario
+
+    @transaction.atomic
+    def create(self, datos_validados):
+        username = datos_validados.pop('username', '').strip()
+        if username:
+            datos_validados['usuario'] = self._aplicar_usuario(username, datos_validados.get('contraseña', ''))
+        return super().create(datos_validados)
+
     def update(self, instancia, datos_validados):
+        datos_validados.pop('username', None)
         if not datos_validados.get('contraseña'):
             datos_validados.pop('contraseña', None)
         return super().update(instancia, datos_validados)

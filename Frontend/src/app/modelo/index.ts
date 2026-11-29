@@ -168,6 +168,7 @@ export interface Administrador {
   nombre: string;
   apellidos: string;
   usuario: number;
+  usuario_username?: string;
   contraseña?: string;
   estado: boolean;
   imagen: string | null;

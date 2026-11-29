@@ -1,7 +1,7 @@
 import csv
 
 from django.contrib.auth import authenticate
-from django.db import transaction
+from django.db import OperationalError, transaction
 from django.http import HttpResponse
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import status, viewsets
@@ -126,6 +126,15 @@ class AdministradorViewSet(ControlAccesoMixin, viewsets.ModelViewSet):
     queryset = Administrador.objects.select_related('usuario').all()
     serializer_class = AdministradorSerializer
     permission_classes = [EsAdministrador]
+
+    def create(self, request, *args, **kwargs):
+        try:
+            return super().create(request, *args, **kwargs)
+        except OperationalError:
+            return Response(
+                {'detail': 'La base de datos está ocupada. Intente nuevamente en unos segundos.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
 
 class ConsultaViewSet(RegistrarAuditoriaMixin, ControlAccesoMixin, viewsets.ModelViewSet):
